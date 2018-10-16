@@ -12,6 +12,7 @@ import datetime
 abroker = broker.Broker()
 arch.setClientsFromFile(abroker)
 a = arch.Arch()
+a.sync_markets
 ms = a.global_markets()
 
 exs = list(set([x['exchange'] for x in ms]))
