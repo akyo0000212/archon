@@ -9,11 +9,9 @@ import requests
 import time
 import datetime
 
-abroker = broker.Broker()
-arch.setClientsFromFile(abroker)
 a = arch.Arch()
+a.set_keys_exchange_file()
 
-client = abroker.get_client(exc.BINANCE)
 
 ae = [exc.KUCOIN, exc.BITTREX, exc.CRYPTOPIA, exc.HITBTC, exc.BINANCE]
 a.set_active_exchanges(ae)
@@ -27,22 +25,10 @@ print (len(ms2))
 for x in ms2:
     print (x)
 
-
-"""
-a.sync_markets_all()
-ms = a.get_markets()
-
 print ("markets per exchange")
 exs = list(set([x['exchange'] for x in ms]))
 for e in exs:
     z = list(filter(lambda t: t['exchange']==e, ms))
     print (e,len(z))
 
-ms = sorted(ms, key=lambda k: k['volume']) 
-
-print ("simple screen sorted by volume\npair last")
-for m in ms[:100]:
-        if m['denom']!="BTC": continue
-        print (m['pair'],m['last'])
-"""
 
