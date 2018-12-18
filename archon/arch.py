@@ -28,7 +28,7 @@ def set_keys_exchange(afacade, e, keys):
     afacade.set_api_keys(e,pubkey,secret)
 
     
-class Arch:
+class Broker:
     """ 
     communitates with broker
     keeps datastructures in memory
@@ -38,8 +38,8 @@ class Arch:
         #logpath = './log'
         #log = setup_logger(logpath, 'archon_logger', 'archon')
 
-        logger.start("log/arch.log", rotation="500 MB")
-        #logger.start("log/arch.log", colorize=True, format="<green>{time}</green> <level>{message}</level>")
+        logger.start("log/broker.log", rotation="500 MB")
+        #logger.start("log/broker.log", colorize=True, format="<green>{time}</green> <level>{message}</level>")
 
         logger.debug("init arch")
 
