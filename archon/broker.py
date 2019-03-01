@@ -16,7 +16,7 @@ from archon.config import parse_toml
 from archon.feeds import cryptocompare
 from archon.model import models
 import archon.exchange.bitmex.fields as bitmexfields
-from archon.custom_logger import setup_logger
+from archon.util.custom_logger import setup_logger
 
 standard_apikeys_file = "apikeys.toml"
 
@@ -24,6 +24,7 @@ class Broker:
     """
     communicate with exchanges via facade
     keeps datastructures in memory
+    single user broker
     """
 
     def __init__(self,setAuto=True,setMongo=True):
@@ -184,22 +185,6 @@ class Broker:
         self.logger.info("sync orders %s"%oo)
         self.openorders = oo
 
-
-    """
-    def all_balance(self):
-        bl = list()
-        for e in self.active_exchanges:
-            self.logger.debug("get balance ",e)
-            z = self.afacade.balance_all(e)
-            self.logger.debug(z,e)
-            n = exc.NAMES[e]
-            for x in z:
-                x['exchange'] = n
-                bl.append(x)
-        self.logger.debug("balance all %s"%(str(bl)))
-        return bl
-    """
-
     def global_balances(self):
         """ a list of balances by currency and exchange """
         bl = list()
@@ -254,15 +239,6 @@ class Broker:
                         x["exchange"] = n
                         txlist.append(x)
         return txlist
-
-    def log_submit_order(self, order):
-        with open ('submit_orders.csv','a') as f:
-            f.write(str(order) + '\n')
-
-    def log_cancel_order(self, orderid):
-        #TODO Method could be a function (no-self-use)
-        with open ('cancel_orders.csv','a') as f:
-            f.write(str(orderid) + '\n')
 
     def submit_order(self, order, exchange=None):
         if exchange is None: exchange=self.selected_exchange
@@ -559,10 +535,6 @@ class Broker:
             except:
                 pass
 
-
-        #for e in self.active_exchanges:
-        #    #self.sync_candle_daily(market, e)
-
     def sync_book_work(self, market, exchange):
         while True:
             self.sync_orderbook(market, exchange)
@@ -580,4 +552,3 @@ class Broker:
             dt = datetime.datetime.strptime(ts, '%Y-%m-%dT%H:%M:%S')
             if dt > self.starttime:
                 self.logger.info("new tx")
-
