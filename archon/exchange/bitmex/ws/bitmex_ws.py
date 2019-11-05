@@ -1,7 +1,7 @@
 from archon.util.custom_logger import setup_logger
 from archon.exchange.bitmex.ws.api_util import generate_nonce, generate_signature
 from archon.exchange.bitmex.ws.bitmex_topics import *
-from archon.brokersrv.topics import *
+#from archon.brokersrv.topics import *
 import websocket
 import threading
 import traceback
@@ -30,21 +30,19 @@ class BitMEXWebsocket:
     # Don't grow a table larger than this amount. Helps cap memory usage.
     MAX_TABLE_LEN = 200
 
-    def __init__(self, redis_client, symbol, api_key=None, api_secret=None, endpoint=endpoint_V1):
+    def __init__(self, symbol, api_key=None, api_secret=None, redis_client=None):
         '''Connect to the websocket and initialize data stores.'''        
         setup_logger(__name__, 'strategy.log')
         self.logger = logging.getLogger(__name__)        
         self.logger.debug("bitmex - initializing WebSocket.")
 
-        self.endpoint = endpoint
+        self.endpoint = endpoint_V1
         self.symbol = symbol
 
         self.msg_processed = 0
 
         if api_key is not None and api_secret is None:
             raise ValueError('api_secret is required if api_key is provided')
-        if api_key is None and api_secret is not None:
-            raise ValueError('api_key is required if api_secret is provided')
         
         self.api_key = api_key
         self.api_secret = api_secret
@@ -414,7 +412,7 @@ class BitMEXWebsocket:
         if self.msg_processed%10==0:
             self.logger.debug("self.msg_processed %i "%self.msg_processed)
 
-    def __on_message(self, message):
+    def __on_message(self, message, TESTXX):
         '''Handler for parsing WS messages.'''
         message = json.loads(message)
         #   print ("got msg: %i %s"%(self.msg_count, str(message)))
@@ -431,7 +429,7 @@ class BitMEXWebsocket:
         self.last_msg = datetime.now()
         self.handle_message(message)
         
-    def __on_error(self, error):
+    def __on_error(self, error, test):
         '''Called on fatal websocket errors. We exit on these.'''
         if not self.exited:
             self.logger.error("Error : %s" % error)
